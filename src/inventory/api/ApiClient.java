@@ -149,12 +149,19 @@ public class ApiClient {
         return GSON.fromJson(json, new TypeToken<List<Map<String, Object>>>(){}.getType());
     }
 
-    public static void addProduct(String serialNumber, String statusType) throws IOException {
+    public static void addProduct(String serialNumber, String statusType, int productTypeId, int categoryId, int vendorId, int purchaseId) throws IOException {
+        Map<String, Object> body = new HashMap<>();
+        body.put("serialNumber", serialNumber != null ? serialNumber : "");
+        body.put("statusType", statusType != null ? statusType : "");
+        body.put("productTypeId", productTypeId <= 0 ? null : productTypeId);
+        body.put("categoryId", categoryId <= 0 ? null : categoryId);
+        body.put("vendorId", vendorId <= 0 ? null : vendorId);
+        body.put("purchaseId", purchaseId <= 0 ? null : purchaseId);
         HttpURLConnection c = (HttpURLConnection) new URL(BASE_URL + "/api/products").openConnection();
         c.setRequestMethod("POST");
         c.setRequestProperty("Content-Type", "application/json");
         c.setDoOutput(true);
-        c.getOutputStream().write(GSON.toJson(Map.of("serialNumber", serialNumber, "statusType", statusType != null ? statusType : "")).getBytes(StandardCharsets.UTF_8));
+        c.getOutputStream().write(GSON.toJson(body).getBytes(StandardCharsets.UTF_8));
         if (c.getResponseCode() != 201) throw new IOException(readResponse(c));
     }
 

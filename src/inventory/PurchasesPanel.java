@@ -31,7 +31,7 @@ public class PurchasesPanel extends JPanel {
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Purchases");
+        JLabel title = new JLabel("Compras");
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(AppColors.TEXT);
         top.add(title);
@@ -43,27 +43,27 @@ public class PurchasesPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(16, 16, 16, 16)
         ));
-        formPanel.add(new JLabel("Vendor:"));
+        formPanel.add(new JLabel("Proveedor:"));
         vendorCombo = new JComboBox<>();
-        vendorCombo.addItem(new ComboItem(0, "-- Select --"));
+        vendorCombo.addItem(new ComboItem(0, "-- Seleccionar --"));
         formPanel.add(vendorCombo);
-        formPanel.add(new JLabel("Date (YYYY-MM-DD):"));
+        formPanel.add(new JLabel("Fecha (AAAA-MM-DD):"));
         dateField = new JTextField(20);
         formPanel.add(dateField);
-        formPanel.add(new JLabel("Description:"));
+        formPanel.add(new JLabel("Descripción:"));
         descriptionField = new JTextField(20);
         formPanel.add(descriptionField);
         JPanel formButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         formButtons.setBackground(AppColors.BACKGROUND);
-        JButton saveBtn = new JButton("Save Purchase");
+        JButton saveBtn = UIHelper.primaryButton("Guardar compra");
         saveBtn.setBackground(AppColors.PRIMARY);
         saveBtn.setForeground(Color.WHITE);
         saveBtn.setFocusPainted(false);
         saveBtn.addActionListener(e -> savePurchase());
-        JButton clearBtn = new JButton("Clear");
+        JButton clearBtn = UIHelper.secondaryButton("Limpiar");
         clearBtn.setFocusPainted(false);
         clearBtn.addActionListener(e -> clearForm());
-        JButton deleteBtn = new JButton("Delete Selected");
+        JButton deleteBtn = UIHelper.secondaryButton("Eliminar seleccionado");
         deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(e -> deleteSelected());
         formButtons.add(saveBtn);
@@ -83,7 +83,7 @@ public class PurchasesPanel extends JPanel {
             new EmptyBorder(12, 12, 12, 12)
         ));
         tableModel = new DefaultTableModel(
-            new String[] { "ID", "Vendor", "Date", "Description" }, 0
+            new String[] { "ID", "Proveedor", "Fecha", "Descripción" }, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -102,7 +102,7 @@ public class PurchasesPanel extends JPanel {
 
     private void loadVendors() {
         vendorCombo.removeAllItems();
-        vendorCombo.addItem(new ComboItem(0, "-- Select --"));
+        vendorCombo.addItem(new ComboItem(0, "-- Seleccionar --"));
         try {
             for (Map<String, Object> r : DataService.getVendors()) {
                 vendorCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));

@@ -11,8 +11,8 @@ Aplicación de escritorio en **Java Swing** (frontend) y **backend en Python** (
 ## Estructura del proyecto
 
 - **Frontend (Java):** `src/inventory/` — Swing, paneles, cliente API (`api/ApiClient.java`), capa `DataService` (API o JDBC).
-- **Backend (Python):** `backend/` — Flask, APIs REST en **localhost:8080**, conexión a MySQL `inventario`.
-- **Base de datos:** MySQL, base `inventario` (misma para Java y Python).
+- **Backend (Python):** `backend/` — Flask, APIs REST en **localhost:8080**, conexión a MySQL **inventario**.
+- **Base de datos:** MySQL, base **inventario** (misma para Java y Python).
 
 ```
 src/inventory/
@@ -38,7 +38,9 @@ private static final String USER = "root";
 private static final String PASSWORD = "tu_password";
 ```
 
-2. Crear la base de datos y tablas (ejemplo mínimo para MySQL):
+2. Crear la base de datos y tablas. **Recomendado:** usar el esquema completo en `src/main/resources/schema.sql` (incluye `product` con tipo, categoría, proveedor y compra). Si tu tabla `product` ya existe pero solo tiene `id`, `serialNumber`, `statusType`, ejecuta `src/main/resources/migration_product_fields.sql` para añadir las columnas `productType_id`, `category_id`, `vendor_id`, `purchase_id`.
+
+   Ejemplo mínimo para MySQL:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS inventory_db;
@@ -87,7 +89,7 @@ java -cp "out:lib/*" inventory.InventoryManagementApp
 
 2. **Compilar y ejecutar la app Java** (mismo comando que arriba). La app detecta el backend y usa las APIs; si no está corriendo, usa MySQL por JDBC.
 
-Configuración MySQL del backend: `backend/config.py` (misma base `inventario` que en `DatabaseConnection.java`).
+Configuración MySQL del backend: `backend/config.py` (misma base **inventario** que en `DatabaseConnection.java`).
 
 ## Pantallas
 

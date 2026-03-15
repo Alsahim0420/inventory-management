@@ -177,14 +177,36 @@ def delete_purchase(id_):
 # ---------- Products ----------
 @app.route("/api/products", methods=["GET"])
 def list_products():
+    sql = """
+        SELECT p.id, p.serialNumber, p.statusType,
+               p.productType_id AS productTypeId, pt.name AS productTypeName,
+               p.category_id AS categoryId, c.name AS categoryName,
+               p.vendor_id AS vendorId, v.name AS vendorName,
+               p.purchase_id AS purchaseId
+        FROM product p
+        LEFT JOIN product_type pt ON p.productType_id = pt.id
+        LEFT JOIN category c ON p.category_id = c.id
+        LEFT JOIN vendor v ON p.vendor_id = v.id
+        ORDER BY p.id DESC
+    """
     with get_db() as conn:
         cur = conn.cursor(dictionary=True)
-        cur.execute("SELECT id, serialNumber, statusType FROM product ORDER BY id DESC")
+        cur.execute(sql)
         rows = cur.fetchall()
-    out = [
-        {"id": r["id"], "serialNumber": _n(r.get("serialNumber")), "statusType": _n(r.get("statusType"))}
-        for r in rows
-    ]
+    out = []
+    for r in rows:
+        out.append({
+            "id": r["id"],
+            "serialNumber": _n(r.get("serialNumber")),
+            "statusType": _n(r.get("statusType")),
+            "productTypeId": r.get("productTypeId"),
+            "productTypeName": _n(r.get("productTypeName")),
+            "categoryId": r.get("categoryId"),
+            "categoryName": _n(r.get("categoryName")),
+            "vendorId": r.get("vendorId"),
+            "vendorName": _n(r.get("vendorName")),
+            "purchaseId": r.get("purchaseId"),
+        })
     return jsonify(out)
 
 
@@ -193,11 +215,24 @@ def add_product():
     body = request.get_json() or {}
     serial = body.get("serialNumber") or ""
     status_type = body.get("statusType") or ""
+    product_type_id = body.get("productTypeId") or None
+    if product_type_id is not None and product_type_id == 0:
+        product_type_id = None
+    category_id = body.get("categoryId") or None
+    if category_id is not None and category_id == 0:
+        category_id = None
+    vendor_id = body.get("vendorId") or None
+    if vendor_id is not None and vendor_id == 0:
+        vendor_id = None
+    purchase_id = body.get("purchaseId") or None
+    if purchase_id is not None and purchase_id == 0:
+        purchase_id = None
     with get_db() as conn:
         cur = conn.cursor()
         cur.execute(
-            "INSERT INTO product (serialNumber, statusType) VALUES (%s, %s)",
-            (serial, status_type),
+            """INSERT INTO product (serialNumber, statusType, productType_id, category_id, vendor_id, purchase_id)
+               VALUES (%s, %s, %s, %s, %s, %s)""",
+            (serial, status_type, product_type_id, category_id, vendor_id, purchase_id),
         )
     return "", 201
 
@@ -236,16 +271,29 @@ def dashboard_counts():
 
 @app.route("/api/dashboard/recent", methods=["GET"])
 def dashboard_recent():
+    sql = """
+        SELECT p.id, p.serialNumber, p.statusType,
+               pt.name AS productTypeName, c.name AS categoryName, v.name AS vendorName
+        FROM product p
+        LEFT JOIN product_type pt ON p.productType_id = pt.id
+        LEFT JOIN category c ON p.category_id = c.id
+        LEFT JOIN vendor v ON p.vendor_id = v.id
+        ORDER BY p.id DESC LIMIT 20
+    """
     with get_db() as conn:
         cur = conn.cursor(dictionary=True)
-        cur.execute(
-            "SELECT id, serialNumber, statusType FROM product ORDER BY id DESC LIMIT 20"
-        )
+        cur.execute(sql)
         rows = cur.fetchall()
-    out = [
-        {"id": r["id"], "serialNumber": _n(r.get("serialNumber")), "statusType": _n(r.get("statusType"))}
-        for r in rows
-    ]
+    out = []
+    for r in rows:
+        out.append({
+            "id": r["id"],
+            "serialNumber": _n(r.get("serialNumber")),
+            "statusType": _n(r.get("statusType")),
+            "productTypeName": _n(r.get("productTypeName")),
+            "categoryName": _n(r.get("categoryName")),
+            "vendorName": _n(r.get("vendorName")),
+        })
     return jsonify(out)
 
 

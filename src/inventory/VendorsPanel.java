@@ -24,7 +24,7 @@ public class VendorsPanel extends JPanel {
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Vendors");
+        JLabel title = new JLabel("Proveedores");
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(AppColors.TEXT);
         top.add(title);
@@ -36,24 +36,24 @@ public class VendorsPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(16, 16, 16, 16)
         ));
-        formPanel.add(new JLabel("Vendor Name:"));
+        formPanel.add(new JLabel("Nombre del proveedor:"));
         vendorNameField = new JTextField(20);
         formPanel.add(vendorNameField);
         formPanel.add(new JPanel());
-        formPanel.add(new JLabel("Contact Person:"));
+        formPanel.add(new JLabel("Persona de contacto:"));
         contactPersonField = new JTextField(20);
         formPanel.add(contactPersonField);
-        formPanel.add(new JLabel("Phone:"));
+        formPanel.add(new JLabel("Teléfono:"));
         phoneField = new JTextField(20);
         formPanel.add(phoneField);
         JPanel formButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         formButtons.setBackground(AppColors.BACKGROUND);
-        JButton saveBtn = new JButton("Save Vendor");
+        JButton saveBtn = UIHelper.primaryButton("Guardar proveedor");
         saveBtn.setBackground(AppColors.PRIMARY);
         saveBtn.setForeground(Color.WHITE);
         saveBtn.setFocusPainted(false);
         saveBtn.addActionListener(e -> saveVendor());
-        JButton deleteBtn = new JButton("Delete Vendor");
+        JButton deleteBtn = UIHelper.secondaryButton("Eliminar proveedor");
         deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(e -> deleteSelected());
 
@@ -73,7 +73,7 @@ public class VendorsPanel extends JPanel {
             new EmptyBorder(12, 12, 12, 12)
         ));
         tableModel = new DefaultTableModel(
-            new String[] { "ID", "Vendor Name", "Contact", "Phone" }, 0
+            new String[] { "ID", "Nombre", "Contacto", "Teléfono" }, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
