@@ -56,6 +56,8 @@ public final class UIHelper {
     /** Botón primario (azul). */
     public static JButton primaryButton(String text) {
         JButton b = new JButton(text);
+        b.setOpaque(true);
+        b.setContentAreaFilled(true);
         b.setBackground(AppColors.PRIMARY);
         b.setForeground(Color.WHITE);
         b.setFont(FONT_LABEL);
@@ -68,10 +70,13 @@ public final class UIHelper {
     /** Botón secundario (gris). */
     public static JButton secondaryButton(String text) {
         JButton b = new JButton(text);
+        b.setOpaque(true);
+        b.setContentAreaFilled(true);
         b.setBackground(AppColors.BTN_SECONDARY_BG);
         b.setForeground(AppColors.BTN_SECONDARY_FG);
         b.setFont(FONT_LABEL);
         b.setFocusPainted(false);
+        b.setBorderPainted(false);
         b.setBorder(new EmptyBorder(10, 20, 10, 20));
         return b;
     }

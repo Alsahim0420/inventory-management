@@ -21,7 +21,7 @@ public class ReportsPanel extends JPanel {
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Reports");
+        JLabel title = new JLabel("Reportes");
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(AppColors.TEXT);
         top.add(title);
@@ -33,20 +33,20 @@ public class ReportsPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(16, 16, 16, 16)
         ));
-        filtersPanel.add(new JLabel("Category:"));
-        categoryFilter = new JComboBox<>(new String[] { "-- All --" });
+        filtersPanel.add(new JLabel("Categoría:"));
+        categoryFilter = new JComboBox<>(new String[] { "-- Todos --" });
         filtersPanel.add(categoryFilter);
-        filtersPanel.add(new JLabel("Vendor:"));
-        vendorFilter = new JComboBox<>(new String[] { "-- All --" });
+        filtersPanel.add(new JLabel("Proveedor:"));
+        vendorFilter = new JComboBox<>(new String[] { "-- Todos --" });
         filtersPanel.add(vendorFilter);
-        filtersPanel.add(new JLabel("Status:"));
-        statusFilter = new JComboBox<>(new String[] { "-- All --", "Available", "Assigned", "Maintenance" });
+        filtersPanel.add(new JLabel("Estado:"));
+        statusFilter = new JComboBox<>(new String[] { "-- Todos --", "Disponible", "Asignado", "Mantenimiento" });
         filtersPanel.add(statusFilter);
-        JButton generateBtn = new JButton("Generate Report");
+        JButton generateBtn = UIHelper.primaryButton("Generar reporte");
         generateBtn.setBackground(AppColors.PRIMARY);
         generateBtn.setForeground(Color.WHITE);
         generateBtn.setFocusPainted(false);
-        JButton exportBtn = new JButton("Export CSV");
+        JButton exportBtn = UIHelper.secondaryButton("Exportar CSV");
         exportBtn.setFocusPainted(false);
         filtersPanel.add(generateBtn);
         filtersPanel.add(exportBtn);
@@ -58,7 +58,7 @@ public class ReportsPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(12, 12, 12, 12)
         ));
-        String[] columns = { "ID", "Serial Number", "Product Type", "Category", "Vendor", "Status" };
+        String[] columns = { "ID", "N.º de serie", "Tipo", "Categoría", "Proveedor", "Estado" };
         DefaultTableModel model = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
