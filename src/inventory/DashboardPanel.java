@@ -31,7 +31,7 @@ public class DashboardPanel extends JPanel {
         // --- Header ---
         JPanel header = new JPanel(new BorderLayout(0, 6));
         header.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Dashboard");
+        JLabel title = new JLabel("Panel");
         title.setFont(UIHelper.FONT_TITLE);
         title.setForeground(AppColors.TEXT);
         header.add(title, BorderLayout.NORTH);
@@ -56,7 +56,7 @@ public class DashboardPanel extends JPanel {
 
         JPanel cardsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
         cardsPanel.setBackground(AppColors.BACKGROUND);
-        cardsPanel.add(createSummaryCard("Total Products", totalProductsVal, AppColors.PRIMARY));
+        cardsPanel.add(createSummaryCard("Total productos", totalProductsVal, AppColors.PRIMARY));
         cardsPanel.add(createSummaryCard("Disponibles", availableVal, AppColors.STATUS_AVAILABLE));
         cardsPanel.add(createSummaryCard("Asignados", assignedVal, AppColors.STATUS_ASSIGNED));
         cardsPanel.add(createSummaryCard("Mantenimiento", maintenanceVal, AppColors.STATUS_MAINTENANCE));
@@ -86,12 +86,12 @@ public class DashboardPanel extends JPanel {
                 new EmptyBorder(20, 20, 20, 20)
         ));
 
-        JLabel tableTitle = new JLabel("Recently Added Products");
+        JLabel tableTitle = new JLabel("Productos agregados recientemente");
         tableTitle.setFont(UIHelper.FONT_SECTION);
         tableTitle.setForeground(AppColors.TEXT);
         tableCard.add(tableTitle, BorderLayout.NORTH);
 
-        String[] columns = { "ID", "Serial Number", "Type", "Category", "Vendor", "Status" };
+        String[] columns = { "ID", "N.º de serie", "Tipo", "Categoría", "Proveedor", "Estado" };
         recentModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -132,7 +132,7 @@ public class DashboardPanel extends JPanel {
                 BorderFactory.createLineBorder(AppColors.BORDER_LIGHT),
                 new EmptyBorder(16, 16, 16, 16)
         ));
-        JLabel actTitle = new JLabel("ACTIVITY AUDIT");
+        JLabel actTitle = new JLabel("AUDITORÍA DE ACTIVIDAD");
         actTitle.setFont(UIHelper.FONT_SMALL);
         actTitle.setForeground(AppColors.TEXT_MUTED);
         activityCard.add(actTitle, BorderLayout.NORTH);
@@ -150,7 +150,7 @@ public class DashboardPanel extends JPanel {
                 BorderFactory.createLineBorder(AppColors.BORDER_LIGHT),
                 new EmptyBorder(16, 16, 16, 16)
         ));
-        JLabel storageTitle = new JLabel("INVENTORY HEALTH");
+        JLabel storageTitle = new JLabel("ESTADO DEL INVENTARIO");
         storageTitle.setFont(UIHelper.FONT_SMALL);
         storageTitle.setForeground(AppColors.TEXT_MUTED);
         storageLabel = new JLabel("—");
@@ -260,7 +260,9 @@ public class DashboardPanel extends JPanel {
                 recentModel.addRow(new Object[]{
                     intVal(r.get("id")),
                     str(r.get("serialNumber")),
-                    "", "", "",
+                    str(r.get("productTypeName")),
+                    str(r.get("categoryName")),
+                    str(r.get("vendorName")),
                     str(r.get("statusType"))
                 });
             }

@@ -22,7 +22,7 @@ public class ProductTypesPanel extends JPanel {
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Product Types");
+        JLabel title = new JLabel("Tipos de producto");
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(AppColors.TEXT);
         top.add(title);
@@ -34,15 +34,15 @@ public class ProductTypesPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(16, 16, 16, 16)
         ));
-        formPanel.add(new JLabel("Type Name:"));
+        formPanel.add(new JLabel("Nombre del tipo:"));
         typeNameField = new JTextField(25);
         formPanel.add(typeNameField);
-        JButton addBtn = new JButton("Add Type");
+        JButton addBtn = UIHelper.primaryButton("Agregar tipo");
         addBtn.setBackground(AppColors.PRIMARY);
         addBtn.setForeground(Color.WHITE);
         addBtn.setFocusPainted(false);
         addBtn.addActionListener(e -> addType());
-        JButton deleteBtn = new JButton("Delete Type");
+        JButton deleteBtn = UIHelper.secondaryButton("Eliminar tipo");
         deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(e -> deleteSelected());
         formPanel.add(addBtn);
@@ -55,7 +55,7 @@ public class ProductTypesPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(12, 12, 12, 12)
         ));
-        tableModel = new DefaultTableModel(new String[] { "ID", "Type Name" }, 0) {
+        tableModel = new DefaultTableModel(new String[] { "ID", "Nombre del tipo" }, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };

@@ -181,6 +181,15 @@ public final class DataService {
     }
 
     // --- Products ---
+    private static final String PRODUCTS_SQL = "SELECT p.id, p.serialNumber, p.statusType, " +
+            "p.productType_id AS productTypeId, pt.name AS productTypeName, " +
+            "p.category_id AS categoryId, c.name AS categoryName, " +
+            "p.vendor_id AS vendorId, v.name AS vendorName, p.purchase_id AS purchaseId " +
+            "FROM product p LEFT JOIN product_type pt ON p.productType_id = pt.id " +
+            "LEFT JOIN category c ON p.category_id = c.id LEFT JOIN vendor v ON p.vendor_id = v.id " +
+            "ORDER BY p.id DESC";
+    private static final String PRODUCTS_SQL_SIMPLE = "SELECT id, serialNumber, statusType FROM product ORDER BY id DESC";
+
     public static List<Map<String, Object>> getProducts() {
         if (ApiClient.isAvailable()) {
             try { return ApiClient.getProducts(); } catch (IOException e) { throw new RuntimeException(e); }
@@ -188,22 +197,78 @@ public final class DataService {
         List<Map<String, Object>> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, serialNumber, statusType FROM product ORDER BY id DESC")) {
-            while (rs.next()) list.add(Map.of("id", rs.getInt("id"), "serialNumber", n(rs.getString("serialNumber")), "statusType", n(rs.getString("statusType"))));
-        } catch (SQLException e) { throw new RuntimeException(e); }
+             ResultSet rs = st.executeQuery(PRODUCTS_SQL)) {
+            while (rs.next()) list.add(productRow(rs));
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Unknown column")) {
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement st = conn.createStatement();
+                     ResultSet rs = st.executeQuery(PRODUCTS_SQL_SIMPLE)) {
+                    while (rs.next()) list.add(productRowSimple(rs));
+                } catch (SQLException e2) { throw new RuntimeException(e2); }
+            } else throw new RuntimeException(e);
+        }
         return list;
     }
 
-    public static void addProduct(String serialNumber, String statusType) {
+    private static Map<String, Object> productRow(ResultSet rs) throws SQLException {
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", rs.getInt("id"));
+        m.put("serialNumber", n(rs.getString("serialNumber")));
+        m.put("statusType", n(rs.getString("statusType")));
+        m.put("productTypeId", rs.getObject("productTypeId"));
+        m.put("productTypeName", n(rs.getString("productTypeName")));
+        m.put("categoryId", rs.getObject("categoryId"));
+        m.put("categoryName", n(rs.getString("categoryName")));
+        m.put("vendorId", rs.getObject("vendorId"));
+        m.put("vendorName", n(rs.getString("vendorName")));
+        m.put("purchaseId", rs.getObject("purchaseId"));
+        return m;
+    }
+
+    private static Map<String, Object> productRowSimple(ResultSet rs) throws SQLException {
+        Map<String, Object> m = new HashMap<>();
+        m.put("id", rs.getInt("id"));
+        m.put("serialNumber", n(rs.getString("serialNumber")));
+        m.put("statusType", n(rs.getString("statusType")));
+        m.put("productTypeId", null);
+        m.put("productTypeName", "");
+        m.put("categoryId", null);
+        m.put("categoryName", "");
+        m.put("vendorId", null);
+        m.put("vendorName", "");
+        m.put("purchaseId", null);
+        return m;
+    }
+
+    public static void addProduct(String serialNumber, String statusType, int productTypeId, int categoryId, int vendorId, int purchaseId) {
         if (ApiClient.isAvailable()) {
-            try { ApiClient.addProduct(serialNumber, statusType); return; } catch (IOException e) { throw new RuntimeException(e); }
+            try { ApiClient.addProduct(serialNumber, statusType, productTypeId, categoryId, vendorId, purchaseId); return; } catch (IOException e) { throw new RuntimeException(e); }
         }
+        String sqlFull = "INSERT INTO product (serialNumber, statusType, productType_id, category_id, vendor_id, purchase_id) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement st = conn.prepareStatement("INSERT INTO product (serialNumber, statusType) VALUES (?, ?)")) {
+             PreparedStatement st = conn.prepareStatement(sqlFull)) {
             st.setString(1, serialNumber);
             st.setString(2, statusType != null ? statusType : "");
+            setIntOrNull(st, 3, productTypeId <= 0 ? null : productTypeId);
+            setIntOrNull(st, 4, categoryId <= 0 ? null : categoryId);
+            setIntOrNull(st, 5, vendorId <= 0 ? null : vendorId);
+            setIntOrNull(st, 6, purchaseId <= 0 ? null : purchaseId);
             st.executeUpdate();
-        } catch (SQLException e) { throw new RuntimeException(e); }
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Unknown column")) {
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement st = conn.prepareStatement("INSERT INTO product (serialNumber, statusType) VALUES (?, ?)")) {
+                    st.setString(1, serialNumber);
+                    st.setString(2, statusType != null ? statusType : "");
+                    st.executeUpdate();
+                } catch (SQLException e2) { throw new RuntimeException(e2); }
+            } else throw new RuntimeException(e);
+        }
+    }
+
+    private static void setIntOrNull(PreparedStatement st, int index, Integer value) throws SQLException {
+        if (value == null) st.setNull(index, Types.INTEGER); else st.setInt(index, value);
     }
 
     public static void deleteProduct(int id) {

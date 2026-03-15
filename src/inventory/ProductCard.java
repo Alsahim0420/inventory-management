@@ -28,13 +28,7 @@ public class ProductCard extends JPanel {
         top.add(idLabel);
         if (withDeleteButton && onDelete != null) {
             top.add(Box.createHorizontalStrut(8));
-            JButton delBtn = new JButton("Eliminar");
-            delBtn.setFont(UIHelper.FONT_SMALL);
-            delBtn.setForeground(AppColors.STATUS_MAINTENANCE);
-            delBtn.setBackground(AppColors.CARD_BG);
-            delBtn.setBorderPainted(false);
-            delBtn.setFocusPainted(false);
-            delBtn.setContentAreaFilled(false);
+            JButton delBtn = UIHelper.secondaryButton("Eliminar");
             delBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             delBtn.addActionListener(e -> onDelete.run());
             top.add(delBtn);
@@ -44,13 +38,13 @@ public class ProductCard extends JPanel {
         // Mismos datos que la tabla: Serial, Type, Category, Vendor, Status
         JPanel data = new JPanel(new GridLayout(5, 1, 0, 4));
         data.setBackground(AppColors.CARD_BG);
-        data.add(row("Serial Number", serialNumber));
-        data.add(row("Type", type));
-        data.add(row("Category", category));
-        data.add(row("Vendor", vendor));
+        data.add(row("N.º de serie", serialNumber));
+        data.add(row("Tipo", type));
+        data.add(row("Categoría", category));
+        data.add(row("Proveedor", vendor));
         JPanel statusRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         statusRow.setBackground(AppColors.CARD_BG);
-        statusRow.add(new JLabel("Status "));
+        statusRow.add(new JLabel("Estado "));
         statusRow.add(statusBadge(status));
         data.add(statusRow);
         add(data, BorderLayout.CENTER);
@@ -60,13 +54,7 @@ public class ProductCard extends JPanel {
     public ProductCard(int id, String serialNumber, String type, String category, String vendor, String status, Runnable onView) {
         this(id, serialNumber, type, category, vendor, status, false, null);
         if (onView != null) {
-            JButton verBtn = new JButton("Ver en Products →");
-            verBtn.setFont(UIHelper.FONT_SMALL);
-            verBtn.setForeground(AppColors.PRIMARY);
-            verBtn.setBackground(AppColors.CARD_BG);
-            verBtn.setBorderPainted(false);
-            verBtn.setFocusPainted(false);
-            verBtn.setContentAreaFilled(false);
+            JButton verBtn = UIHelper.primaryButton("Ver en Productos →");
             verBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             verBtn.addActionListener(e -> onView.run());
             JPanel south = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));

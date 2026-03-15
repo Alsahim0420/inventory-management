@@ -17,7 +17,7 @@ public class InventoryManagementApp extends JFrame {
     private int activeNavIndex = 0;
 
     public InventoryManagementApp() {
-        setTitle("Inventory Management System");
+        setTitle("Sistema de Gestión de Inventario");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1200, 750);
         setMinimumSize(new Dimension(1000, 650));
@@ -30,7 +30,7 @@ public class InventoryManagementApp extends JFrame {
         header.setPreferredSize(new Dimension(getWidth(), HEADER_HEIGHT));
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0x33, 0x44, 0x55)));
 
-        JLabel titleLabel = new JLabel("  Inventory Management System");
+        JLabel titleLabel = new JLabel("  Sistema de Gestión de Inventario");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         titleLabel.setForeground(Color.WHITE);
         header.add(titleLabel, BorderLayout.WEST);
@@ -71,7 +71,7 @@ public class InventoryManagementApp extends JFrame {
         sidebar.setBackground(AppColors.SIDEBAR_BG);
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0x33, 0x44, 0x55)));
 
-        String[] items = { "Dashboard", "Products", "Product Types", "Categories", "Vendors", "Purchases", "Reports" };
+        String[] items = { "Panel", "Productos", "Tipos de producto", "Categorías", "Proveedores", "Compras", "Reportes" };
         String[] cards = { "DASHBOARD", "PRODUCTS", "PRODUCT_TYPES", "CATEGORIES", "VENDORS", "PURCHASES", "REPORTS" };
 
         JPanel buttonsPanel = new JPanel(new GridLayout(items.length, 1, 0, 2));
@@ -83,11 +83,13 @@ public class InventoryManagementApp extends JFrame {
             final String card = cards[i];
             JButton btn = new JButton("  " + items[i]);
             btn.setHorizontalAlignment(SwingConstants.LEFT);
+            btn.setOpaque(true);
             btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
             btn.setBackground(AppColors.SIDEBAR_BG);
             btn.setForeground(AppColors.SIDEBAR_TEXT);
             btn.setBorder(new EmptyBorder(12, 16, 12, 16));
             btn.setFocusPainted(false);
+            btn.setBorderPainted(false);
             btn.setContentAreaFilled(true);
             btn.addActionListener(e -> {
                 setNavActive(index);

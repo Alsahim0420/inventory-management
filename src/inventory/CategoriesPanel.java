@@ -22,7 +22,7 @@ public class CategoriesPanel extends JPanel {
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Categories");
+        JLabel title = new JLabel("Categorías");
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(AppColors.TEXT);
         top.add(title);
@@ -34,15 +34,15 @@ public class CategoriesPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(16, 16, 16, 16)
         ));
-        formPanel.add(new JLabel("Category Name:"));
+        formPanel.add(new JLabel("Nombre de la categoría:"));
         categoryNameField = new JTextField(25);
         formPanel.add(categoryNameField);
-        JButton addBtn = new JButton("Add Category");
+        JButton addBtn = UIHelper.primaryButton("Agregar categoría");
         addBtn.setBackground(AppColors.PRIMARY);
         addBtn.setForeground(Color.WHITE);
         addBtn.setFocusPainted(false);
         addBtn.addActionListener(e -> addCategory());
-        JButton deleteBtn = new JButton("Delete Category");
+        JButton deleteBtn = UIHelper.secondaryButton("Eliminar categoría");
         deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(e -> deleteSelected());
         formPanel.add(addBtn);
@@ -55,7 +55,7 @@ public class CategoriesPanel extends JPanel {
             BorderFactory.createLineBorder(AppColors.BORDER),
             new EmptyBorder(12, 12, 12, 12)
         ));
-        tableModel = new DefaultTableModel(new String[] { "ID", "Category Name" }, 0) {
+        tableModel = new DefaultTableModel(new String[] { "ID", "Nombre" }, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
         };

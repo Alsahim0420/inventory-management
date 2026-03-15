@@ -39,7 +39,7 @@ public class ProductsPanel extends JPanel {
         header.setBackground(AppColors.BACKGROUND);
         JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         titleRow.setBackground(AppColors.BACKGROUND);
-        JLabel title = new JLabel("Products Management");
+        JLabel title = new JLabel("Gestión de productos");
         title.setFont(UIHelper.FONT_TITLE);
         title.setForeground(AppColors.TEXT);
         JButton openModalBtn = UIHelper.primaryButton("Crear producto");
@@ -133,7 +133,7 @@ public class ProductsPanel extends JPanel {
 
         JPanel tableToolbar = new JPanel(new BorderLayout(8, 8));
         tableToolbar.setBackground(AppColors.BACKGROUND);
-        showingLabel = new JLabel("0 units");
+        showingLabel = new JLabel("0 unidades");
         showingLabel.setFont(UIHelper.FONT_SMALL);
         showingLabel.setForeground(AppColors.TEXT_MUTED);
         tableToolbar.add(showingLabel, BorderLayout.WEST);
@@ -145,9 +145,9 @@ public class ProductsPanel extends JPanel {
         crearProductoBtn.setBackground(AppColors.PRIMARY);
         crearProductoBtn.setForeground(Color.WHITE);
         crearProductoBtn.addActionListener(e -> openCreateProductModal());
-        JButton refreshBtn = UIHelper.secondaryButton("Refresh");
+        JButton refreshBtn = UIHelper.secondaryButton("Actualizar");
         refreshBtn.addActionListener(e -> loadProducts());
-        JButton deleteBtn = UIHelper.secondaryButton("Delete Selected");
+        JButton deleteBtn = UIHelper.secondaryButton("Eliminar seleccionado");
         deleteBtn.addActionListener(e -> deleteSelected());
         rightButtons.add(crearProductoBtn);
         rightButtons.add(refreshBtn);
@@ -155,7 +155,7 @@ public class ProductsPanel extends JPanel {
         tableToolbar.add(rightButtons, BorderLayout.EAST);
         tableSection.add(tableToolbar, BorderLayout.NORTH);
 
-        String[] columns = { "ID", "Serial Number", "Type", "Category", "Vendor", "Status" };
+        String[] columns = { "ID", "N.º de serie", "Tipo", "Categoría", "Proveedor", "Estado" };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -226,17 +226,17 @@ public class ProductsPanel extends JPanel {
     private void loadCombos() {
         try {
             productTypeCombo.removeAllItems();
-            productTypeCombo.addItem(new ComboItem(0, "Select Type"));
+            productTypeCombo.addItem(new ComboItem(0, "Seleccionar tipo"));
             for (Map<String, Object> r : DataService.getProductTypes())
                 productTypeCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));
 
             categoryCombo.removeAllItems();
-            categoryCombo.addItem(new ComboItem(0, "Select Category"));
+            categoryCombo.addItem(new ComboItem(0, "Seleccionar categoría"));
             for (Map<String, Object> r : DataService.getCategories())
                 categoryCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));
 
             vendorCombo.removeAllItems();
-            vendorCombo.addItem(new ComboItem(0, "Select Vendor"));
+            vendorCombo.addItem(new ComboItem(0, "Seleccionar proveedor"));
             for (Map<String, Object> r : DataService.getVendors())
                 vendorCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));
         } catch (Exception e) {
@@ -253,13 +253,15 @@ public class ProductsPanel extends JPanel {
                 tableModel.addRow(new Object[]{
                     intVal(r.get("id")),
                     str(r.get("serialNumber")),
-                    "", "", "",
+                    str(r.get("productTypeName")),
+                    str(r.get("categoryName")),
+                    str(r.get("vendorName")),
                     str(r.get("statusType"))
                 });
                 count++;
             }
             totalStockLabel.setText(String.valueOf(count));
-            showingLabel.setText(count + " unit" + (count != 1 ? "s" : ""));
+            showingLabel.setText(count + " unidad" + (count != 1 ? "es" : ""));
         } catch (Exception e) {
             showError("Error al cargar productos: " + e.getMessage());
         }
@@ -289,14 +291,23 @@ public class ProductsPanel extends JPanel {
             return;
         }
         String status = statusCombo.getSelectedItem() != null ? statusCombo.getSelectedItem().toString() : "";
+        int typeId = productTypeCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) productTypeCombo.getSelectedItem()).id : 0;
+        int categoryId = categoryCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) categoryCombo.getSelectedItem()).id : 0;
+        int vendorId = vendorCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) vendorCombo.getSelectedItem()).id : 0;
+        int purchaseId = parsePurchaseId(purchaseIdField.getText());
         try {
-            DataService.addProduct(serial, status);
+            DataService.addProduct(serial, status, typeId, categoryId, vendorId, purchaseId);
             JOptionPane.showMessageDialog(this, "Producto agregado correctamente.");
             clearForm();
             loadProducts();
         } catch (Exception e) {
             showError("Error al guardar: " + e.getMessage());
         }
+    }
+
+    private static int parsePurchaseId(String text) {
+        if (text == null || text.trim().isEmpty()) return 0;
+        try { return Integer.parseInt(text.trim()); } catch (NumberFormatException e) { return 0; }
     }
 
     private static int intVal(Object o) {
@@ -344,6 +355,8 @@ public class ProductsPanel extends JPanel {
         private final JTextField serialNumberField;
         private final JTextField purchaseIdField;
         private final JComboBox<ComboItem> typeCombo;
+        private final JComboBox<ComboItem> categoryCombo;
+        private final JComboBox<ComboItem> vendorCombo;
         private final JComboBox<String> statusCombo;
         private final JCheckBox disponibleInmediatoCheck;
         private final JButton guardarBtn;
@@ -364,7 +377,6 @@ public class ProductsPanel extends JPanel {
             c.anchor = GridBagConstraints.WEST;
             c.fill = GridBagConstraints.HORIZONTAL;
 
-            // 1) JTextField - Número de serie
             c.gridx = 0; c.gridy = 0;
             form.add(new JLabel("Número de serie *"), c);
             c.gridx = 1;
@@ -372,7 +384,6 @@ public class ProductsPanel extends JPanel {
             serialNumberField.setFont(UIHelper.FONT_LABEL);
             form.add(serialNumberField, c);
 
-            // 2) JTextField - ID compra
             c.gridx = 0; c.gridy = 1;
             form.add(new JLabel("ID compra (opcional)"), c);
             c.gridx = 1;
@@ -380,7 +391,6 @@ public class ProductsPanel extends JPanel {
             purchaseIdField.setFont(UIHelper.FONT_LABEL);
             form.add(purchaseIdField, c);
 
-            // 3) JComboBox - Tipo de producto
             c.gridx = 0; c.gridy = 2;
             form.add(new JLabel("Tipo de producto"), c);
             c.gridx = 1;
@@ -393,16 +403,38 @@ public class ProductsPanel extends JPanel {
             typeCombo.setFont(UIHelper.FONT_LABEL);
             form.add(typeCombo, c);
 
-            // 4) JComboBox - Estado
             c.gridx = 0; c.gridy = 3;
+            form.add(new JLabel("Categoría"), c);
+            c.gridx = 1;
+            categoryCombo = new JComboBox<>();
+            categoryCombo.addItem(new ComboItem(0, "Seleccionar categoría"));
+            try {
+                for (Map<String, Object> r : DataService.getCategories())
+                    categoryCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));
+            } catch (Exception ignored) {}
+            categoryCombo.setFont(UIHelper.FONT_LABEL);
+            form.add(categoryCombo, c);
+
+            c.gridx = 0; c.gridy = 4;
+            form.add(new JLabel("Proveedor"), c);
+            c.gridx = 1;
+            vendorCombo = new JComboBox<>();
+            vendorCombo.addItem(new ComboItem(0, "Seleccionar proveedor"));
+            try {
+                for (Map<String, Object> r : DataService.getVendors())
+                    vendorCombo.addItem(new ComboItem(intVal(r.get("id")), str(r.get("name"))));
+            } catch (Exception ignored) {}
+            vendorCombo.setFont(UIHelper.FONT_LABEL);
+            form.add(vendorCombo, c);
+
+            c.gridx = 0; c.gridy = 5;
             form.add(new JLabel("Estado *"), c);
             c.gridx = 1;
             statusCombo = new JComboBox<>(new String[] { "Disponible", "Asignado", "Mantenimiento" });
             statusCombo.setFont(UIHelper.FONT_LABEL);
             form.add(statusCombo, c);
 
-            // 5) JCheckBox
-            c.gridx = 0; c.gridy = 4; c.gridwidth = 2;
+            c.gridx = 0; c.gridy = 6; c.gridwidth = 2;
             disponibleInmediatoCheck = new JCheckBox("Disponible para asignación inmediata");
             disponibleInmediatoCheck.setBackground(AppColors.CARD_BG);
             disponibleInmediatoCheck.setSelected(true);
@@ -414,10 +446,9 @@ public class ProductsPanel extends JPanel {
 
             add(form, BorderLayout.CENTER);
 
-            // 6 y 7) JButton - Guardar y Cancelar
             JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
             buttons.setBackground(AppColors.CARD_BG);
-            cancelarBtn = new JButton("Cancelar");
+            cancelarBtn = UIHelper.secondaryButton("Cancelar");
             cancelarBtn.addActionListener(e -> setVisible(false));
             guardarBtn = UIHelper.primaryButton("Guardar");
             guardarBtn.addActionListener(e -> guardarDesdeModal());
@@ -436,8 +467,12 @@ public class ProductsPanel extends JPanel {
                 return;
             }
             String status = statusCombo.getSelectedItem() != null ? statusCombo.getSelectedItem().toString() : "Disponible";
+            int typeId = typeCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) typeCombo.getSelectedItem()).id : 0;
+            int categoryId = categoryCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) categoryCombo.getSelectedItem()).id : 0;
+            int vendorId = vendorCombo.getSelectedItem() instanceof ComboItem ? ((ComboItem) vendorCombo.getSelectedItem()).id : 0;
+            int purchaseId = parsePurchaseId(purchaseIdField.getText());
             try {
-                DataService.addProduct(serial, status);
+                DataService.addProduct(serial, status, typeId, categoryId, vendorId, purchaseId);
                 JOptionPane.showMessageDialog(this, "Producto creado correctamente.");
                 setVisible(false);
                 parentPanel.onProductCreatedFromModal();
